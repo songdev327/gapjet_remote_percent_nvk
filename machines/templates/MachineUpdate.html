@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Update machine{% endblock %}
+
+{% block content %}
+<h3 class="m-4 fw-bold">Update Machine settings</h3>
+<div class="bg-light border border-primary rounded m-4 ">
+    <h4 class="m-4"> Enter the detail of the machine you want to update</h4>
+    <form method="post" enctype="multipart/form-data"  class="form-group">
+        {% csrf_token %}
+        {% for error in form.errors.values%}
+        {{ error }}
+        {% endfor %}
+        <div class="m-4">
+            <p class="h4">Name</p>
+            <p>Enter up to 30 character</p>
+            {{ form.name | add_class:"form-control" }}
+        </div>
+        <div class="m-4">
+            <p class="h4">IP Address</p>
+            <p>Enter a valid IPv4 or IPv6</p>
+            {{ form.ipaddress | add_class:"form-control" }}
+        </div>
+        <div class="m-4">
+            <p class="h4">Measurement Process </p>
+            <p>Select the Process(Layout) you want to use</p>
+            {{ form.process | add_class:"form-control" }}
+        </div>
+
+        <div class="m-4">
+            <h4>Machine stop address</h4>
+            <div>
+                <label class="col-1">System No</label>
+                <label class="col-1">Address type</label>
+                <label class="col-1">Address No</label>
+            </div>
+            <div>
+                {{ form.stop_system_no | add_class:"col-1"}}
+                {{ form.stop_address_type | add_class:"col-1"}}
+                {{ form.stop_address_no  |  add_class:"col-1"}}
+            </div>
+        </div>
+        <div class="m-4">
+            <p class="h4">Max input</p>
+            {{ form.max_validation_input | add_class:"form-control" }}
+        </div>
+        <div class="m-4">
+            <p class="h4">Min input</p>
+            {{ form.min_validation_input | add_class:"form-control" }}
+        </div>
+
+        <button type="submit" class="btn btn-primary m-4 center-block ">Update</button>
+    </form>
+</div>
+
+{% endblock content%}

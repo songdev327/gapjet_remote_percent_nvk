@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Delete Process{% endblock %}
+
+{% block content %}
+<h3 class="m-4 fw-bold">Delete Process Settings</h3>
+<h4 class="m-4">Do you really want to delete it?</h4>
+<form method="post" class="form-group">
+    {% csrf_token %}
+    <div class="mt-4 ms-4 border border-danger ps-5 rounded">
+        <p class="h4">Product Name: {{ process.product_model }}</p>
+        <p class="h4">Process: {{ process.process }}</p>
+        <p class="h4">Author: {{ process.author }}</p>
+        <p class="h4">Create at: {{ process.updated_at|date:"d/M/Y H:i:s" }}</p>
+     </div>
+    <div class="m-4">
+        <a class="btn btn-primary mt-6" href="{% url 'ProcessList' %}">Backward</a>
+        <button type="submit" class="btn btn-danger mt-6 ms-4">Delete</button>
+    </div>
+</form>
+
+{% endblock content%}

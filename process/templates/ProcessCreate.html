@@ -1,0 +1,120 @@
+<!-- ProcessCreate.html -->
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Register process setting{% endblock %}
+
+{% block content %}
+<h3 class="m-4 fw-bold">Create Process Settings</h3>
+<div class="bg-light border border-primary rounded m-4 ">
+    <h4 class="m-4"> Enter the detail of the process you want to add</h4>
+    <form method="post" enctype="multipart/form-data" class="form-group">
+        {% csrf_token %}
+        {% for error in form.errors.values%}
+        {{ error }}
+        {% endfor %}
+        <div class="bg-light border border-primary rounded m-4">
+            <div class="row">
+                <div class="col-10 m-4">
+                    <p class="h4 fw-bold">Product Name</p>
+                    {{ form.product | add_class:"form-control" }}
+                </div>
+                <div class="col-10 m-4">
+                    <p class="h4 fw-bold">Process Name</p>
+                    {{ form.process | add_class:"form-control" }}
+                </div>
+                <div class="col-10 m-4">
+                    <p class="h4 fw-bold">Path To Excel</p>
+                    {{ form.path_excel | add_class:"form-control" }}
+                </div>
+                <div class="col-3 m-4">
+                    <p class="h6 fw-bold">Column AVG Taper Bottom</p>
+                    {{ form.column_avg_taper_bottom | add_class:"form-control" }}
+                </div>
+                <div class="col-3 m-4">
+                    <p class="h6 fw-bold">Column AVG Taper Top</p>
+                    {{ form.column_avg_taper_top | add_class:"form-control" }}
+                </div>
+                <div class="col-3 m-4">
+                    <p class="h6 fw-bold">Column AVG</p>
+                    {{ form.column_avg | add_class:"form-control" }}
+                </div>
+            </div>
+
+            <div class="bg-light border border-primary rounded m-4">Detail adlust %
+                <div class="row">
+                    <div class="m-4 col-3">
+                        <p class="h5">% Taper Bottom</p>
+                        {{ form.percent_validation_input_bottom | add_class:"form-control" }}
+                    </div>
+                    <div class="m-4 col-3">
+                        <p class="h5">% Taper Top</p>
+                        {{ form.percent_validation_input_top | add_class:"form-control" }}
+                    </div>
+                    <div class="m-4 col-3">
+                        <p class="h5">% Deviate</p>
+                        {{ form.percent_validation_input | add_class:"form-control" }}
+                    </div>
+                </div>
+
+                <div class="m-4 col-10">
+                    <p class="h5">Decimal macro position</p>
+                    {{ form.decimal_macro_position | add_class:"form-control" }}
+                </div>
+            </div>
+
+            <div class="bg-light border border-primary rounded m-4">
+                <div class="row">
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Taper Top System No</p>
+                        {{ form.top_system_no | add_class:"form-control" }}
+                    </div>
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Taper Top Macro #</p>
+                        {{ form.top_macro | add_class:"form-control" }}
+                    </div>
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Taper Bottom System No</p>
+                        {{ form.bottom_system_no | add_class:"form-control" }}
+                    </div>
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Taper Bottom Macro #</p>
+                        {{ form.bottom_macro | add_class:"form-control" }}
+                    </div>
+
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Deviate System No</p>
+                        {{ form.deviate_system_no | add_class:"form-control" }}
+                    </div>
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Deviate Macro #</p>
+                        {{ form.deviate_macro | add_class:"form-control" }}
+                    </div>
+                    <div class="col-5 m-4">
+                        <p class="h4 fw-bold">Correction rate</p>
+                        {{ form.correction_rate | add_class:"form-control"}}
+                    </div>
+                    <div class="col-5 m-4"></div>
+                    <div class="col-3 m-4">
+                        <p class="h4 fw-bold">CNC System No</p>
+                        {{ form.cnc_system_no | add_class:"form-control" }}
+                    </div>
+                    <div class="col-3 m-4">
+                        <p class="h4 fw-bold">CNC Macro #</p>
+                        {{ form.cnc_macro | add_class:"form-control" }}
+                    </div>
+                    <div class="col-3 m-4">
+                        <p class="h4 fw-bold">App Macro #</p>
+                        {{ form.app_macro | add_class:"form-control" }}
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="d-grid gap-2 col-6 mx-auto">
+                <button type="submit" class="btn btn-primary mb-5">Register</button>
+            </div>
+
+    </form>
+</div>
+
+{% endblock content%}

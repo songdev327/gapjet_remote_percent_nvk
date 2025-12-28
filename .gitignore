@@ -1,0 +1,29 @@
+# created by virtualenv automatically
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+env/
+.venv/
+pyvenv.cfg
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Django
+db.sqlite3
+staticfiles/
+
+# Node / misc (เผื่อมี)
+node_modules/

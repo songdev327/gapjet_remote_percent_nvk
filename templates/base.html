@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+<script type="text/javascript" src="{% static 'js/bootstrap.js' %}"></script>
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}{% endblock title %}</title>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg bg-body-tertiary navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">
+          <img src="{% static 'images/brandLogo.svg'%}" alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+          GapJet Offset APP
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+            <li class="nav-item">
+              <a class="nav-link fw-bold" href="{% url 'OffsetMachineSelect' %}">Input Offset</a>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                History
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item fw-bold" href="{% url 'offsetHistory' %}">Offset value</a></li>
+              </ul>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Setting
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item fw-bold" href="{% url 'MachineList' %}">Machine</a></li>
+                <li><a class="dropdown-item fw-bold" href="{% url 'ProcessList' %}">Process</a></li>
+              </ul>
+            </li>
+          </ul>
+          <div class="float-end">
+
+            {% if request.user.is_authenticated %}
+            <span class="navbar-text fw-bold">User name: {{ user.get_username }}</span>
+            <a class=" btn btn-outline-danger mx-3 " href="{% url 'logout' %}">Log out</a>
+
+            {% else %}
+            <a class=" btn btn-outline-success mx-3 fw-bold" href="{% url 'login' %}">Log in</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+
+{% block content %} {% endblock content %}
+</body>
+</html>

@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+{% block title %}Offset Input{% endblock title %}
+
+{% block content %}
+
+<div class="m-4 border rounded border-primary p-4">
+  <div class="bg-light">
+
+    {% if messages %}
+    <div class="alert alert-danger mb-5" role="alert">
+      {% for message in messages %}
+      {{ message }}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if form.errors %}
+    <div class="alert alert-danger mb-5" role="alert">
+      {% for field, error in form.errors.items %}
+      {{ field }}: {{ error }}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form id="excelForm" onsubmit="return validateCncMatch();" method="post" class="form-group">
+      {% csrf_token %}
+      <div class="row">
+        <div class="m-1 col-4">
+          <h5 class="bottom border-dark fw-bold">Machine: {{machine.name}}</h5>
+        </div>
+        <div class="m-1 col-4">
+          <h5 class="bottom border-dark fw-bold" id="model-name">Model: {{process.product}}</h5>
+        </div>
+        <div class="m-1 col-3">
+          <h6 class="bottom border-dark" id="current_cnc_ref">Ref cnc: {{ current_cnc }}</h6>
+        </div>
+        <div class="col-3">
+          <h6 class="bottom border-dark" id="app_macro_ref">Ref app: {{ process.app_macro }}</h6>
+        </div>
+        <div class="col-12">
+          <label for="sheetName" class="form-label p-1">Time: ( Sheet Name ) </label>
+          <select id="sheetName" name="sheetName" class="form-control text-primary fw-bold">
+            <option value=""></option>
+            <option value="07.00">07.00</option>
+            <option value="09.00">09.00</option>
+            <option value="11.00">11.00</option>
+            <option value="13.00">13.00</option>
+            <option value="15.00">15.00</option>
+            <option value="17.00">17.00</option>
+            <option value="19.00">19.00</option>
+            <option value="21.00">21.00</option>
+            <option value="23.00">23.00</option>
+            <option value="01.00">01.00</option>
+            <option value="03.00">03.00</option>
+            <option value="05.00">05.00</option>
+          </select>
+          <button class="col-12 btn btn-success btn-lg mb-1 mt-3 btn-lift" type="button" onclick="fetchExcelData()">Auto
+            Excel Data</button>
+          <div id="message" class="alert" role="alert" style="display: none;"></div>
+        </div>
+        <div class="m-3 col-3 border rounded border-primary bg-secondary p-1">
+          <div class="col-7 mb-1 mt-1" id="openPath">
+            <input type="checkbox" id="togglePathCheckbox" name="togglePath" onchange="togglePathInput(this.checked)">
+            <label for="togglePathCheckbox" class="text-white">OPEN PATH</label>
+          </div>
+        </div>
+        <div id="excelPathDiv" class="col-4 mt-3" style="display:none;">
+          <input id="excelPath" name="excelPath" class="form-control text-primary" type="text"
+            value="{{ process.path_excel }}" />
+        </div>
+        <button class="col-3 btn btn-success mb-1 mt-1 custom-btn" style="display:none;" type="button"
+          onclick="updateProcessPath()">Change Path</button>
+        <div class="col-4 mt-3">
+          <h6 class="bottom border-dark fw-bold">Path: {{process.path_excel}}</h6>
+        </div>
+        <div class="col-2 mt-2">
+          <input id="column_avg_taper_bottom" name="column_avg_taper_bottom" class="form-control"
+            value="{{ process.column_avg_taper_bottom }}" type="number" disabled />
+        </div>
+        <div class="col-2 mt-2">
+          <input id="column_avg_taper_top" name="column_avg_taper_top" class="form-control"
+            value="{{ process.column_avg_taper_top }}" type="number" disabled />
+        </div>
+        <div class="col-2 mt-2">
+          <input id="column_avg" name="column_avg" class="form-control" value="{{ process.column_avg }}" type="number"
+            disabled />
+        </div>
+
+      </div>
+      <div class="m-2">
+        <label class="h4 fw-bold">Current value >> </label>
+        <label class="h6 ms-4">Taper Top: {{ current_top|floatformat:5 }}</label>
+        <label class="h6 ms-4">Taper Bottom: {{ current_bottom|floatformat:5 }}</label>
+        <label class="h6 ms-4">Deviate: {{ current_deviate|floatformat:5 }}</label>
+      </div>
+
+  </div>
+
+  <div class="row bg-secondary">
+    <div class="col-4 mb-3">
+      <p class="h5 btn border-secondary bg-secondary text-white">Taper Top: {{ percent_validation_adjusted_top }} %</p>
+      <input id="top_offset" name="top_offset" class="form-control text-primary fw-bold" type="number" step="any"
+        style="background-color: yellow;" />
+      <input id="top_offset_origin" name="top_offset_origin" class="form-control text-white fw-bold" style="background-color: rgb(129, 137, 145);
+              border: 1px solid rgb(129, 137, 145);" disabled />
+    </div>
+    <div class="col-4 mb-3">
+      <p class="h5 btn border-secondary bg-secondary text-white">Taper Bottom: {{ percent_validation_adjusted_bottom }}
+        %</p>
+      <input id="bottom_offset" name="bottom_offset" class="form-control text-primary fw-bold" type="number"
+        style="background-color: yellow;" step="any" />
+      <input id="bottom_offset_original" name="bottom_offset_original" class="form-control text-white fw-bold" style="background-color: rgb(129, 137, 145);
+              border: 1px solid rgb(129, 137, 145);" disabled />
+    </div>
+    <div class="col-3 mb-3">
+      <p class="h5 btn border-secondary bg-secondary text-white">Deviate: {{ percent_validation_adjusted }} %</p>
+      <input id="deviate_offset" name="deviate_offset" class="form-control text-primary fw-bold" type="number"
+        style="background-color: yellow;" step="any" />
+      <input id="deviate_offset_origin" name="deviate_offset_origin" class="form-control text-white fw-bold"
+        style="background-color: rgb(129, 137, 145); border: 1px solid rgb(129, 137, 145);" disabled />
+    </div>
+  </div>
+  <!-- </div> -->
+
+  <div class="m-2 border rounded border-primary p-4">
+    <div class="m-1">
+      <label class="h5 fw-bold mr-2">Stop Machine {{ form.stop_machine }}</label>
+    </div>
+    <div class="row">
+      <div class="col-12 d-grid gap-3">
+        <button type="submit" class="btn btn-primary submit fw-bold btn-insert"
+          style="font-size: 1.5rem; padding: 1rem 2rem;">
+          INSERT OFF SET
+        </button>
+      </div>
+    </div>
+  </div>
+
+  </form>
+
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="ModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ModalLabel">Confirmation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h4 class="m-6">Do you want to execute the following?</h4>
+        <div class="border-top border-light m-6" id="confirm-content">
+          Confirmation content will be here
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" onclick="submit();" class="btn btn-primary">Execute</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script type="text/javascript">
+
+  function validateCncMatch() {
+    const currentCnc = parseFloat("{{ current_cnc }}");
+    const appMacro = parseFloat("{{ process.app_macro }}");
+
+    console.log("🔎 currentCnc =", currentCnc);
+    console.log("🔎 appMacro =", appMacro);
+
+    if (isNaN(currentCnc) || isNaN(appMacro)) {
+      alert("❌ ไม่สามารถอ่านค่าตัวเลขจาก currentCnc หรือ appMacro ได้");
+      return false; // ยกเลิกการส่ง
+    }
+
+    if (currentCnc !== appMacro) {
+      alert(`❌ ไม่สามารถ Off set ได้ !! กรุณาเปลี่ยน Model !!\n\nCNC: ${currentCnc}\nApp: ${appMacro}`);
+      return false; // ยกเลิกการส่ง
+    }
+
+    // ✅ ตรงกัน ส่งฟอร์มตามปกติ
+    return true;
+  }
+
+  function hideInputs() {
+    const avgTaperBottom = document.getElementById('column_avg_taper_bottom');
+    const avgTaperTop = document.getElementById('column_avg_taper_top');
+    const avg = document.getElementById('column_avg');
+
+    // const excelPathInput = document.getElementById('excelPath');
+    const changeDateButton = document.querySelector('.custom-btn'); // ปุ่ม Change Date
+
+
+    // ซ่อน input โดยไม่สนใจเงื่อนไข
+    avgTaperBottom.style.display = 'none';
+    avgTaperTop.style.display = 'none';
+    avg.style.display = 'none';
+
+    // excelPathInput.style.display = 'none';
+    changeDateButton.style.display = 'none';
+
+
+    console.log("Inputs have been hidden");
+  }
+
+  // เรียกใช้ฟังก์ชัน hideInputs เมื่อหน้าเว็บโหลดเสร็จ
+  document.addEventListener('DOMContentLoaded', function () {
+    hideInputs();
+  });
+
+
+
+  // ฟังก์ชันเปิด/ปิดการแสดงผลเมื่อ checkbox ถูกคลิก
+  function togglePathInput(isChecked) {
+    const excelPathDiv = document.getElementById('excelPathDiv');
+    const changeDateButton = document.querySelector('.custom-btn');
+
+    if (isChecked) {
+      excelPathDiv.style.display = 'block';
+      changeDateButton.style.display = 'block';
+    } else {
+      excelPathDiv.style.display = 'none';
+      changeDateButton.style.display = 'none';
+    }
+  }
+
+  // ซ่อนองค์ประกอบเมื่อโหลดหน้าเว็บหาก checkbox ไม่ได้ถูกเลือก
+  document.addEventListener('DOMContentLoaded', function () {
+    const checkbox = document.getElementById('togglePathCheckbox');
+    togglePathInput(checkbox.checked);
+  });
+
+  // ฟังก์ชันเพื่อแสดง input และปุ่ม Change Date และซ่อนปุ่ม Register Date
+  function showInputsAndHideButton() {
+    const excelPathDiv = document.getElementById('excelPathDiv');
+    const changeDateButton = document.querySelector('.custom-btn'); // ปุ่ม Change Date
+    const registerDateButton = document.querySelector('.btn-primary'); // ปุ่ม Register Date
+
+    if (excelPathDiv && changeDateButton && registerDateButton) {
+      console.log("All elements are selected successfully");
+
+      excelPathDiv.style.display = 'block';
+      changeDateButton.style.display = 'block';
+
+      // ซ่อนปุ่ม Register Date
+      registerDateButton.style.display = 'none';
+
+      console.log("Inputs and Change Date button are now visible, Register Date button hidden.");
+    } else {
+      console.error("Some elements could not be selected");
+    }
+  }
+
+  // เรียกใช้ฟังก์ชันเมื่อหน้าเว็บโหลดเสร็จเพื่อซ่อนองค์ประกอบตามที่ต้องการ
+  document.addEventListener('DOMContentLoaded', function () {
+    const registerDateButton = document.querySelector('.btn-primary');
+    const radioOption = document.getElementById('openPathRadio');
+
+    // ซ่อน input และปุ่ม Change Date เมื่อ radio ไม่ถูกเลือก
+    if (!radioOption.checked) {
+      togglePathInput(false);
+    }
+
+    // เพิ่ม event listener เมื่อกดปุ่ม Register Date
+    registerDateButton.addEventListener('click', showInputsAndHideButton);
+
+    // เพิ่ม event listener เมื่อเลือก radio
+    radioOption.addEventListener('change', function () {
+      togglePathInput(radioOption.checked);
+    });
+  });
+  // ฟังก์ชันสำหรับส่งข้อมูลที่ถูกแก้ไขไปที่เซิร์ฟเวอร์
+  function updatePathExcel() {
+    const excelPath = document.getElementById('excelPath').value; // รับค่าใหม่จาก input
+    const processId = "{{ process.id }}"; // กำหนด id ของ process จาก context ของ Django
+
+    // ตรวจสอบว่ามีการกรอกข้อมูลหรือไม่
+    if (!excelPath) {
+      alert("Please enter a valid path");
+      return;
+    }
+
+    // ส่งคำขอไปที่ backend เพื่อบันทึกข้อมูลที่แก้ไข
+    fetch(`/update/process/${processId}/path/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}' // ส่ง CSRF token
+      },
+      body: JSON.stringify({
+        path_excel: excelPath // ส่งข้อมูล path_excel ที่แก้ไขไป
+      })
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data.success) {
+          alert("Path updated successfully!");
+        } else {
+          alert("Failed to update path.");
+        }
+      })
+      .catch(error => {
+        console.error('There was an error:', error);
+        alert("An error occurred while updating the path.");
+      });
+  }
+
+  const machine_id = "{{ machine.id }}"; // กำหนดค่าจาก Django template context
+
+  function fetchExcelData() {
+    const sheetName = document.getElementById('sheetName').value;
+    const machineName = "{{ machine.name }}";
+    const excelPathInput = document.getElementById('excelPath').value.replace(/\\/g, '/');
+    const productName = "{{ process.product }}";
+
+
+    const percentOffsetBottom = "{{ process.percent_validation_input_bottom }}";
+    const percentOffsetTop = "{{ process.percent_validation_input_top }}";
+    const percentOffset = "{{ process.percent_validation_input }}";
+    const decimalMacroPosition = "{{ process.decimal_macro_position }}";
+
+
+    // ดึงค่าคอลัมน์จาก input
+    const columnBottom = document.getElementById('column_avg_taper_bottom').value;
+    const columnTop = document.getElementById('column_avg_taper_top').value;
+    const columnAvg = document.getElementById('column_avg').value;
+
+    if (!sheetName || !machineName || !excelPathInput) {
+      alert('Time: ( Sheet Name ) ?');
+      return;
+    }
+
+    const encodedExcelPath = excelPathInput;
+
+    console.log(`Encoded Excel Path: ${encodedExcelPath}`);
+
+
+    fetch(`/offset/create/${machine_id}/fetch-excel-data/?sheet_name=${sheetName}&machine_name=${machineName}&excel_path=${encodedExcelPath}&column_bottom=${columnBottom}&column_top=${columnTop}&column_avg=${columnAvg}&product_name=${productName}`)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data.error) {
+          console.error('Error:', data.error);
+          alert(`Error: ${data.error}`);
+        } else {
+
+          // ค่าดั้งเดิมก่อนคำนวณ
+          const originalBottomOffset = data.bottom_offset !== null ? parseFloat(data.bottom_offset) : '';
+          const originalTopOffset = data.top_offset !== null ? parseFloat(data.top_offset) : '';
+          const originalDeviateOffset = data.deviate_offset !== null ? parseFloat(data.deviate_offset) : '';
+
+          // อัปเดตค่าดั้งเดิมลงใน input ที่มีพื้นหลังสีเทา
+          document.getElementById('bottom_offset_original').value = originalBottomOffset !== '' ? originalBottomOffset.toFixed(3) : '';
+          document.getElementById('top_offset_origin').value = originalTopOffset !== '' ? originalTopOffset.toFixed(3) : '';
+          document.getElementById('deviate_offset_origin').value = originalDeviateOffset !== '' ? originalDeviateOffset.toFixed(3) : '';
+
+          // คำนวณค่าด้วย percentOffset
+          const calculatedBottomOffset = originalBottomOffset !== '' ? (originalBottomOffset / decimalMacroPosition) * percentOffsetBottom : '';
+          const calculatedTopOffset = originalTopOffset !== '' ? (originalTopOffset / decimalMacroPosition) * percentOffsetTop : '';
+          const calculatedDeviateOffset = originalDeviateOffset !== '' ? (originalDeviateOffset / decimalMacroPosition) * percentOffset : '';
+
+          // อัปเดตค่าที่คำนวณแล้วลงใน input สีเหลือง
+          document.getElementById('bottom_offset').value = calculatedBottomOffset !== '' ? calculatedBottomOffset.toFixed(3) : '';
+          document.getElementById('top_offset').value = calculatedTopOffset !== '' ? calculatedTopOffset.toFixed(3) : '';
+          document.getElementById('deviate_offset').value = calculatedDeviateOffset !== '' ? calculatedDeviateOffset.toFixed(3) : '';
+
+          // แจ้งเตือนผู้ใช้เมื่อดึงข้อมูลสำเร็จ
+          //alert('ดึงข้อมูลจาก Excel สำเร็จ!');
+        }
+        // }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('ไม่สามารถดึงข้อมูลจากไฟล์ Excel ได้ \n(ไม่พบข้อมูลในไฟล์ Excel. กรุณาตรวจสอบอีกครั้ง)');
+      });
+  }
+
+  function updateProcessPath() {
+    const pathExcelInput = document.getElementById('excelPath').value;
+    const product = "{{ process.product }}";  // ใช้ product จาก template context
+
+    fetch(`/process/update/path-by-product/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'  // นำ token CSRF มาใส่
+      },
+      body: JSON.stringify({
+        product: product,
+        path_excel: pathExcelInput
+      })
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('Path updated successfully! \n เปลี่ยน Path สำเร็จ.');
+          location.reload();  // ทำการรีเฟรชหน้าเว็บ
+        } else {
+          alert('Failed to update path: ' + data.error);
+        }
+      })
+      .catch(error => console.error('Error:', error));
+  }
+
+
+</script>
+
+{% endblock content %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Select machine{% endblock title %}
+
+{% block content %}
+
+{% if messages %}
+<div class="bg-light">
+    <ul class="messages_ul m-4 list-unstyled">
+        {% for message in messages %}
+            <li class="alert {% if message.tags %} alert-{{ message.tags }} {% endif %}" role="alert">{{message}}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% csrf_token %}
+<div class="bg-light">
+    <table class="table table-striped center-block w-50" >
+        <thead>
+        <tr>
+           <th class="col">Select a machine name</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for item in object_list %}
+        <tr>
+            <th>
+                <a href="{% url 'OffsetCreate' item.id %}" class="btn btn-secondary m-2 col-12">
+                    <h5>{{ item.name }}( {{ item.process.product }} - {{ item.process.process }} )</h5>
+                </a>
+            </th>
+        </tr>
+         {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{%  endblock content %}
